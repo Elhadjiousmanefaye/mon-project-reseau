@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+{% for utilisateur in utilisateurs %}
+  {% if utilisateur.profil %}
+    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+      {% if utilisateur.profil.photo %}
+  <img src="{{ utilisateur.profil.photo.url }}" alt="Photo de profil" width="80">
+{% else %}
+  <img src="{% static 'images/default_avatar.png' %}" alt="Photo par défaut" width="80">
+{% endif %}
+
+      <div>
+
+
+        <strong>{{ utilisateur.username }}</strong><br>
+        <form method="post" action="{% url 'send_friend_request' utilisateur.id %}">
+          {% csrf_token %}
+          <button type="submit">Envoyer une invitation</button>
+        </form>
+
+        {% if request.user.id == utilisateur.id %}
+          <p style="color: gray;">C’est vous 👤</p>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+{% endfor %}
+
+
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block tilte %}{{ annonce.titre }}{% endblock %}
+
+{% block content %}
+<h2>{{ annonce.titre }}</h2>
+<p>{{ annonce.contenu }}</p>
+
+{% if annonce.image %}
+    <img src="{{ annonce.image.url }}" alt="Image" class="img-fluid mb-2" style="max-width: 400px">
+{% endif %}
+
+{% if annonce.video %}
+    <video controls style="max-width: 400px">
+        <source src="{{ annonce.video.url }}">
+        Votre navigateur ne supporte pas la lecture video
+    </video>
+{% endif %}
+
+<hr>
+<h4>commentaires</h4>
+{% for commentaire in commentaires %}
+    <div class="mb-2 p-2 border rounded">
+        <strong>{{ commentaire.nom }}</strong><em class="text-muted">{{ commentaire.date|date:'d M Y a H:i'}}</em>
+        <p>{{ commentaire.texte}}</p>
+    </div>
+{% empty %}
+    <p>Aucun commentaire pour l'instant. </p>
+{% endfor%}
+
+<h5>Ajouter un commentaire </h5>
+<form method="post", enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Commenter</button>
+</form>
+<hr>
+<hr>
+
+
+<a href="{%url 'accueil' %}" class="btn btn-link mt-3">Retour a L'accuei</a>
+
+
+
+{% endblock %}
+

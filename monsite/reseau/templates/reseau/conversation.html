@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Conversation avec {{ ami.username }}</h2>
+
+<!-- Conteneur avec scroll -->
+
+<div style="
+  border: 1px solid #ccc;
+  padding: 10px;
+  max-height: 400px;
+  overflow-y: scroll;
+  background-color: #f9f9f9;
+  margin-bottom: 20px;
+">
+  {% for message in messages %}
+    <div style="
+      display: flex;
+      justify-content: {% if message.sender == request.user %}flex-end{% else %}flex-start{% endif %};
+      padding: 0 20px;
+      margin-bottom: 10px;
+    ">
+      <div style="
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 12px;
+        background-color: {% if message.sender == request.user %}#007bff{% else %}#000{% endif %};
+        color: white;
+        word-wrap: break-word;
+      ">
+        <strong style="display: block; margin-bottom: 4px;">
+          {% if message.sender == request.user %}Moi{% else %}{{ message.sender.username }}{% endif %}
+        {% if message.audio %}
+      🎤 <audio controls src="{{ message.audio.url }}"></audio>
+    {% endif %}
+
+        </strong>
+        {{ message.content }}
+        <div style="text-align: right;">
+          <small style="color: #ccc;">{{ message.timestamp|date:"d M H:i" }}</small>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+
+
+<!-- Formulaire -->
+<form method="post" enctype="multipart/form-data" style="margin-top: 10px;">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Envoyer</button>
+<audio id="audio-preview" controls style="display: none; margin-top: 10px;"></audio>
+<input type="file" id="audio-hidden" name="audio" style="display: none;">
+
+<div id="recorder-controls">
+  <button type="button" id="start-btn">🎙️ Démarrer</button>
+  <button type="button" id="stop-btn" disabled>⏹️ Arrêter</button>
+  <button type="button" id="delete-btn" style="display: none;">🗑️ Supprimer</button>
+</div>
+
+  <button type="submit">Envoyer</button>
+</form>
+
+
+<script>
+let recorder;
+let audioChunks = [];
+const startBtn = document.getElementById('start-btn');
+const stopBtn = document.getElementById('stop-btn');
+const deleteBtn = document.getElementById('delete-btn');
+const audioPreview = document.getElementById('audio-preview');
+const audioHidden = document.getElementById('audio-hidden');
+
+startBtn.addEventListener('click', () => {
+  navigator.mediaDevices.getUserMedia({ audio: true })
+    .then(stream => {
+      recorder = new MediaRecorder(stream);
+      audioChunks = [];
+
+      recorder.ondataavailable = e => audioChunks.push(e.data);
+
+      recorder.onstop = () => {
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        const file = new File([blob], "audio_message.webm");
+        const container = new DataTransfer();
+        container.items.add(file);
+        audioHidden.files = container.files;
+
+        audioPreview.src = URL.createObjectURL(blob);
+        audioPreview.style.display = 'block';
+        deleteBtn.style.display = 'inline';
+      };
+
+      recorder.start();
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+    })
+    .catch(err => alert("Erreur micro : " + err.message));
+});
+
+stopBtn.addEventListener('click', () => {
+  if (recorder) {
+    recorder.stop();
+    stopBtn.disabled = true;
+    startBtn.disabled = false;
+  }
+});
+
+deleteBtn.addEventListener('click', () => {
+  audioPreview.style.display = 'none';
+  audioPreview.src = '';
+  audioHidden.value = '';
+  deleteBtn.style.display = 'none';
+});
+</script>
+{% endblock %}

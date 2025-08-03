@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Accueil{%endblock %}
+
+{% block content %}
+
+{% for annonce in annonces %}
+  <div class="annonce">
+    <h3>{{ annonce.titre }}</h3>
+    <p>Catégorie : {{ annonce.categorie }}</p>
+    <p>{{ annonce.contenu }}</p>
+  </div>
+{% empty %}
+  <p>Aucune annonce trouvée.</p>
+{% endfor %}
+
+
+{% endblock %}

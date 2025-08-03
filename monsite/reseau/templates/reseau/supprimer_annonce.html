@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Supprimer l'annonce</h2>
+  <p>Es-tu sûr de vouloir supprimer : "{{ annonce.titre }}" ?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">🗑 Supprimer définitivement</button>
+    <a href="{% url 'profil_utilisateur' %}">Annuler</a>
+  </form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Invitations reçues</h2>
+{% for demande in received %}
+  <p>{{ demande.from_user.username }}</p>
+{% for invitation in invitations %}
+    <p>{{ invitation.expediteur.username }} veut être ami.</p>
+
+    {% if invitation.id %}
+      <a href="{% url 'accept_friend_request' invitation.id %}">Accepter</a>
+    {% else %}
+      <p>Invitation invalide</p>
+    {% endif %}
+{% endfor %}
+{% empty %}
+  <p>Aucune demande.</p>
+{% endfor %}
+
+{% endblock %}

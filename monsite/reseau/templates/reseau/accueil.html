@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Accueil{%endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="col">
+        <div class="row">
+            <div class="salut">
+                <h1 class="text-center text-primary"> Bonjour {{ user.username }} Bienvenue sur ton premier site </h1>
+                <p class="text-center">On commence a mettre un peu de style ❤❤❤</p>
+            </div>
+     </div>
+
+<form method="get" action="{% url 'liste_annonces' %}">
+  <input type="text" name="q" placeholder="Rechercher une annonce..." value="{{ query }}">
+  <button type="submit">🔍 Rechercher</button>
+
+</form>
+
+
+
+
+
+    </div>
+         <a href="{% url 'register' %}">Inscription</a>
+        <a href="{% url 'ajouter_annonce' %}">Ajoute_Annonce</a>
+        <h2>Annonces Recentes</h2>
+        {% for annonce in annonces %}
+            <div class="card mb-4 p-3 border rounded shadow-sm">
+                <h3> {{ annonce.titre }}</h3>
+                <p>{{ annonce.contenu }}</p>
+
+                {% if annonce.image %}
+                    <a href="{{ annonce.image.url }}"><img src="{{ annonce.image.url }}" alt="Image" class="img-fluid mb-2" style="max-width: 400px"></a>
+                {% endif %}
+
+                {% if annonce.video %}
+                    <a href="{{ annonce.video.url }}"> <video controls style="max-width: 400px">
+                        <source src="{{ annonce.video.url }}">
+                        Votre navigateur ne supporte pas la lecture video
+                    </video></a>
+                {% endif %}
+                <hr>
+                <div class="d-flex justify-content-between text-muted small">
+                    <span>Publié le {{ annonce.date_pub|date:'d M Y H:i' }}</span>
+                    <span>◕_◕{{ annonce.vues }} vues</span>
+
+                    {% if user.is_authenticated %}
+                      <form method="post" action="{% url 'commenter_annonce' annonce.id %}">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit">💬Commenter</button>
+                      </form>
+                    {% else %}
+                      <p><a href="{% url 'login' %}?next={{ request.path }}">Connecte-toi pour commenter</a></p>
+                    {%endif %}
+
+                    <p>{{ annonce.nombre_likes }} J'aime </p>
+
+                    {% if user.is_authenticated %}
+                      <form method="post" action="{% url 'like_annonce' annonce.id %}">
+                        {% csrf_token %}
+                        {% if user in annonce.likes.all %}
+                          <button type="submit">👎</button>
+                        {% else %}
+                          <button type="submit" data-annonce-id="{{ annonce.id }}">👍</button>
+                        {% endif %}
+                      </form>
+                    {% else %}
+                        <p><a href="{% url 'login' %}?next={{ request.path }}">Be_Connected_to_👍</a></p>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        {% empty %}
+            <p>Aucune annonce disponible. </p>
+        {% endfor %}
+</div>
+
+<!-- Pagination -->
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}">← Page précédente</a>
+  {% endif %}
+
+  <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}">Page suivante →</a>
+  {% endif %}
+</div>
+
+
+<script>
+  let startY = 0;
+  let refreshing = false;
+
+  document.addEventListener('touchstart', function(e) {
+    if (window.scrollY === 0) {
+      startY = e.touches[0].clientY;
+    }
+  });
+
+  document.addEventListener('touchmove', function(e) {
+    const currentY = e.touches[0].clientY;
+    if (!refreshing && currentY - startY > 80) {
+      refreshing = true;
+      location.reload();  // recharge la page
+    }
+  });
+</script>
+
+
+ {% endblock %}

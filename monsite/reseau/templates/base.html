@@ -1,0 +1,287 @@
+{% load static %}
+
+
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Mon Réseau{% endblock %}</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.1.3/dist/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css"/>
+    <audio id="notif-sound" src="{% static 'sons/notif.mp3' %}" preload="auto"></audio>
+
+</head>
+<body>
+
+<header>
+    <h1>Réseau Communautaire De Diofior </h1>
+</header>
+
+<nav class="nav">
+  <a class="nav-link active mt-2 mr-auto" href="{% url 'accueil' %}"><button type="submit">Accueilr</button></a>
+
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+            <a class="nav-link mt-2 mr-auto" href="#"><button type="submit">Se déconnecter</button></a>
+        </form>
+
+        {% else %}
+         <a href="{% url 'login' %}" class="nav-link mr-auto"><button type="submit">Connexionr</button></a>
+        <a href="{% url 'register' %}" class="nav-link mr-auto"><button type="submit">Inscription</button></a>
+        {% endif %}
+
+     {% if user.is_authenticated %}
+        <a class="nav-link mt-2 mr-auto" href="{% url 'profil_utilisateur' user.id %}"><button type="submit">👤 Mon profil</button></a>
+
+    {% endif %}
+
+
+
+
+{% if request.user.is_authenticated %}
+<div class="nav-link mt-2 mr-auto" style="position: relative;" id="notif-wrapper">
+
+  <button  onclick="toggleNotifMenu()" style="background: none; border: none; cursor: pointer;">
+      🔔 <span id="notif-badge">{{ notif_non_lues }}</span>
+
+  </button>
+
+  <div id="notif-menu" style="display: none; position: absolute; right: 0; top: 100%; background: white; border: 1px solid #ccc; width: 250px; z-index: 999; padding: 10px;">
+    <p><strong>Notifications</strong></p>
+    <ul id="notif-list" style="list-style: none; padding-left: 0;"></ul>
+  </div>
+</div>
+
+
+<a class="nav-link mt-2 mr-auto" href="{% url 'mes_conversations'%}">
+  📩 Messages <span id="badge-messages" style="display:none;" class="badge"></span>
+</a>
+
+{% endif %}
+
+
+
+</nav>
+
+
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+    </div>
+  {% endfor %}
+{% endif %}
+
+
+<footer>
+    &copy; {{ now|date:"Y" }} - Réseau Communautaire
+</footer>
+
+{% block script %}{% endblock %}
+
+<script src="{% static 'js/like.js' %}"></script>
+
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.3/dist/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.1.3/dist/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+  <script>
+    const input = document.querySelector("#telephone");
+    if (input) {
+      const iti = window.intlTelInput(input, {
+        initialCountry: "auto",
+        geoIpLookup: callback => {
+          fetch('https://ipapi.co/json/')
+            .then(res => res.json())
+            .then(data => callback(data.country_code))
+            .catch(() => callback('FR'));
+        },
+        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js"
+      });
+    }
+  </script>
+
+<script>
+    function toggleInfo() {
+        const info = document.getElementById("userInfo");
+        info.style.display = (info.style.display === "none") ? "block" : "none";
+    }
+</script>
+
+<script>
+  function checkNotifications() {
+    fetch("{% url 'notification_count' %}")
+      .then(response => response.json())
+      .then(data => {
+        const notifCount = data.unread_count;
+        const notifElement = document.getElementById("notif-badge");
+        if (notifCount > 0) {
+          notifElement.innerText = `(${notifCount})`;
+          notifElement.style.color = 'red';
+        } else {
+          notifElement.innerText = '';
+        }
+      });
+  }
+
+  // Vérifie toutes les 10 secondes
+  setInterval(checkNotifications, 10000);
+  // Appelle au chargement de la page aussi
+  document.addEventListener('DOMContentLoaded', checkNotifications);
+</script>
+
+
+<script>
+  function toggleNotifMenu() {
+    const menu = document.getElementById('notif-menu');
+    if (menu.style.display === 'none') {
+      menu.style.display = 'block';
+      loadNotifications();  // charger quand on ouvre
+    } else {
+      menu.style.display = 'none';
+    }
+  }
+
+  function checkNotifications() {
+    fetch("{% url 'notification_count' %}")
+      .then(response => response.json())
+      .then(data => {
+        const badge = document.getElementById("notif-badge");
+        badge.innerText = data.unread_count > 0 ? `(${data.unread_count})` : '';
+      });
+  }
+
+  function loadNotifications() {
+    fetch("{% url 'notifications_api' %}")
+      .then(response => response.json())
+      .then(data => {
+        const list = document.getElementById("notif-list");
+        list.innerHTML = "";
+        if (data.notifications.length === 0) {
+          list.innerHTML = "<li>Aucune notification</li>";
+        } else {
+          data.notifications.forEach(notif => {
+      const li = document.createElement("li");
+      li.style.display = "flex";
+      li.style.justifyContent = "space-between";
+      li.style.alignItems = "center";
+      li.style.padding = '5px 0';
+
+      const message = document.createElement("span");
+      message.innerText = notif.message;
+      if (!notif.is_read) message.style.fontWeight = "bold";
+
+      const btn = document.createElement("a");
+      btn.innerText = "Voir";
+      btn.href = notif.url;
+      btn.style.marginLeft = "10px";
+      btn.style.background = "#007bff";
+      btn.style.color = "white";
+      btn.style.padding = "2px 6px";
+      btn.style.textDecoration = "none";
+      btn.style.borderRadius = "4px";
+      btn.style.fontSize = "12px";
+
+      li.appendChild(message);
+      li.appendChild(btn);
+      list.appendChild(li);
+});
+
+        }
+        checkNotifications();  // mettre à jour le badge
+      });
+  }
+
+  setInterval(checkNotifications, 10000);
+  document.addEventListener('DOMContentLoaded', checkNotifications);
+</script>
+
+<script>
+  const bouton = document.getElementById("like-button");
+  if (bouton) {
+    bouton.addEventListener("click", function () {
+      const annonceId = bouton.dataset.annonceId;
+
+      fetch(`/annonce/${annonceId}/like/`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.status === 'ok') {
+            document.getElementById("like-count").innerText = data.likes + " 👍";
+          }
+        });
+    });
+  }
+</script>
+
+<script>
+  let lastNotifCount = 0;  // Nombre de notifs précédentes
+
+  setInterval(() => {
+    fetch('/messages/non_lus/')
+      .then(response => response.json())
+      .then(data => {
+        const badge = document.getElementById('badge-messages');
+        const notifCount = data.non_lus;
+
+        if (notifCount > 0) {
+          badge.innerText = notifCount;
+          badge.style.display = 'inline';
+
+          if (notifCount > lastNotifCount) {
+            const son = document.getElementById('notif-sound');
+            if (son) son.play();
+            if (navigator.vibrate) {
+            navigator.vibrate([200]);
+        }
+
+          }
+
+        } else {
+          badge.style.display = 'none';
+        }
+
+        lastNotifCount = notifCount;
+      });
+  }, 5000);
+</script>
+
+<script>
+  let lastMsgCount = 0;
+
+  setInterval(() => {
+    fetch('/messages/non_lus/')
+      .then(response => response.json())
+      .then(data => {
+        const badge = document.getElementById('badge-messages');
+        const msgCount = data.non_lus;
+
+        if (msgCount > 0) {
+          badge.innerText = msgCount;
+          badge.style.display = 'inline';
+
+          if (msgCount > lastMsgCount) {
+            // Nouveau message détecté
+            const son = document.getElementById('notif-sound');
+            if (son) son.play();
+          }
+        } else {
+          badge.style.display = 'none';
+        }
+
+        lastMsgCount = msgCount;
+      });
+  }, 5000);
+</script>
+
+
+</body>
+</html>

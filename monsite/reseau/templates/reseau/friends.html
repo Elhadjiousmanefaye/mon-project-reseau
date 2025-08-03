@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Mes amis</h2>
+
+<ul>
+  {% for ami in friends %}
+    <li>
+      <img src="{{ ami.photo.url }}" alt="{{ ami.user.username }}" width="40" height="40">
+      {{ ami.user.username }}
+      <a href="{% url 'conversation' ami.user.id %}">Discuter</a>
+    </li>
+  {% empty %}
+    <li>Tu n’as pas encore d’amis.</li>
+  {% endfor %}
+</ul>
+
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Mes Conversations</h2>
+
+{% for ami, message in conversations.items %}
+  <div>
+    <a href="{% url 'conversation' ami.id %}">
+      <strong>{{ ami.username }}</strong><br>
+      <small>{{ message.contenu|truncatechars:40 }}</small>
+    </a>
+  </div>
+{% empty %}
+  <p>Vous n'avez pas encore de conversations.</p>
+{% endfor %}
+
+{% endblock %}

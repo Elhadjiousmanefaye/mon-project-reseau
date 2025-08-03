@@ -1,0 +1,6 @@
+<form action="{% url 'nettoyer_notifications' %}" method="post" style="display:inline;">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger">
+    🧹 Nettoyer les notifications
+  </button>
+</form>
